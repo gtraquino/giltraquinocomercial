@@ -1,0 +1,17 @@
+{
+  "name": "GilPedidos — Menu Digital & Vendas WhatsApp",
+  "short_name": "GilPedidos",
+  "description": "Menu digital e catálogo online para restaurantes e lojas em Angola com pedidos directos por WhatsApp e pagamento Multicaixa Express.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

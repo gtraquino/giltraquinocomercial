@@ -1,3 +1,4 @@
+import { playNewOrderSound } from "@/utils/audioAlert";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -211,6 +212,36 @@ export default function OrdersReport() {
       totalItemsSold,
     };
   }, [ordersAll]);
+
+  
+  // Realtime listener for incoming orders
+  useEffect(() => {
+    if (!storeId) return;
+
+    const channel = supabase
+      .channel(`realtime-orders-${storeId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "orders",
+          filter: `store_id=eq.${storeId}`,
+        },
+        (payload) => {
+          playNewOrderSound();
+          toast({
+            title: "🔔 Novo Pedido Recebido!",
+            description: `Novo pedido de ${payload.new.customer_name || "Cliente"} no valor de ${payload.new.total} ${payload.new.currency || "Kz"}`,
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeId]);
 
   const handleExportOrders = (format: "pdf" | "docx") => {
     if (!selectedStore) return;
