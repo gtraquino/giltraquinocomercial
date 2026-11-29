@@ -177,6 +177,82 @@ export default function ProductManager() {
     toast({ title: "Fotos IA", description: `${ok} de ${products.length} fotos geradas.` });
   };
 
+  const seedEmporioDishes = async () => {
+    if (!selectedStoreId) return;
+    const dishes = [
+      {
+        store_id: selectedStoreId,
+        name: "Moqueca de Peixe e Camarão à Moda do Empório",
+        description: "Peixe fresco da costa angolana com camarão, leite de coco, azeite de dendê, acompanhado de pirão e arroz branco.",
+        price: 22500,
+        category: "Pratos Principais",
+        image_url: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=800&auto=format&fit=crop&q=80",
+        in_stock: true,
+      },
+      {
+        store_id: selectedStoreId,
+        name: "Bife à Portuguesa com Ovo a Cavalo",
+        description: "Bife de lombo tenro salteado em molho de alho e vinho, servido com batatas fritas e ovo a cavalo.",
+        price: 18000,
+        category: "Carnes",
+        image_url: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=800&auto=format&fit=crop&q=80",
+        in_stock: true,
+      },
+      {
+        store_id: selectedStoreId,
+        name: "Caldeirada de Cabrito Tradicional",
+        description: "Cabrito tenro estufado lentamente com batatas, pimentos e aromáticas regionais.",
+        price: 16500,
+        category: "Pratos Tradicionais",
+        image_url: "https://images.unsplash.com/photo-1544025162-d76694265947?w=800&auto=format&fit=crop&q=80",
+        in_stock: true,
+      },
+      {
+        store_id: selectedStoreId,
+        name: "Arroz de Mariscos Especial Empório",
+        description: "Arroz malandrinho de marisco variado com camarão, polvo, ameijoa e lagostim.",
+        price: 24900,
+        category: "Especialidades do Chef",
+        image_url: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80",
+        in_stock: true,
+      },
+      {
+        store_id: selectedStoreId,
+        name: "Frango do Guia Grelhado na Brasa",
+        description: "Frango do campo grelhado com piripiri da casa, batata frita estaladiça e salada mista.",
+        price: 9500,
+        category: "Grelhados",
+        image_url: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=800&auto=format&fit=crop&q=80",
+        in_stock: true,
+      },
+      {
+        store_id: selectedStoreId,
+        name: "Mousse de Manga e Fruta da Época",
+        description: "Mousse cremosa de manga natural angolana com topping de maracujá fresco.",
+        price: 9000,
+        category: "Sobremesas",
+        image_url: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=800&auto=format&fit=crop&q=80",
+        in_stock: true,
+      },
+    ];
+
+    try {
+      const { error } = await supabase.from("products").insert(dishes);
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["products", selectedStoreId] });
+      toast({
+        title: "6 Pratos Gourmet Adicionados!",
+        description: "Os 6 pratos com fotos e preços foram registados na loja com sucesso.",
+      });
+    } catch (err: any) {
+      toast({
+        title: "Erro ao inserir pratos",
+        description: err.message || "Falha na inserção dos produtos.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const upsertMutation = useMutation({
     mutationFn: async (data: ProductForm & { id?: string }) => {
       if (!selectedStoreId) throw new Error("Selecione uma loja primeiro.");
@@ -418,14 +494,20 @@ export default function ProductManager() {
         </div>
       ) : products.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <Package className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">Nenhum produto nesta loja.</p>
+          <CardContent className="flex flex-col items-center justify-center py-12 space-y-3">
+            <Package className="h-12 w-12 text-muted-foreground" />
+            <p className="text-muted-foreground font-medium">Nenhum produto nesta loja.</p>
+            <Button size="sm" onClick={seedEmporioDishes} className="gap-2 bg-amber-600 hover:bg-amber-700 text-white mt-2">
+              <Sparkles className="h-4 w-4" /> Adicionar 6 Pratos do Empório (Gourmet)
+            </Button>
           </CardContent>
         </Card>
       ) : (
         <div className="rounded-lg border bg-card overflow-x-auto">
-          <div className="flex justify-end p-2 border-b">
+          <div className="flex justify-end p-2 border-b gap-2">
+            <Button size="sm" variant="outline" className="gap-1 border-amber-500/50 hover:bg-amber-50 text-amber-900 font-medium" onClick={seedEmporioDishes}>
+              <Sparkles className="h-4 w-4 text-amber-600" /> + Inserir 6 Pratos do Empório (Gourmet)
+            </Button>
             <Button size="sm" variant="outline" className="gap-1" disabled={genIds.size > 0} onClick={generateAll}>
               <Sparkles className="h-4 w-4" /> {genIds.size > 0 ? "A gerar fotos..." : "Gerar fotos IA para todos"}
             </Button>
