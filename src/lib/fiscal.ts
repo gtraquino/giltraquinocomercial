@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getManagedStoreIds } from "@/lib/managerStores";
 import type { InvoiceRow, InvoiceItemRow, CustomerRow, FiscalDocType } from "./fiscalRules";
+import { generateDocHash } from "./fiscalRules";
 
 export * from "./fiscalRules";
 
@@ -140,6 +141,8 @@ export interface CreateInvoiceInput {
   customerId?: string;
   items: { description: string; quantity: number; unit_price: number }[];
   ivaRate: number;
+  taxExemptionCode?: string;
+  retentionRate?: number;
   notes?: string;
   issueDate: string;
   reason?: string;
@@ -155,15 +158,28 @@ export interface CreateInvoiceResult {
   subtotal: number;
   iva_rate: number;
   iva_amount: number;
+  retention_rate?: number;
+  retention_amount?: number;
   total: number;
+  hash_control?: string;
+  tax_exemption_code?: string;
 }
 
 /**
  * Emite um documento fiscal via RPC transacional na base de dados.
- * O backend valida NIF, linhas, motivo da NC e atribui numeração
- * sequencial atómica por série (sem saltos nem duplicações).
+ * O backend valida NIF, linhas, motivo da NC, código de isenção de IVA,
+ * retenção na fonte e calcula o Hash de assinatura digital AGT.
  */
 export async function createInvoice(input: CreateInvoiceInput): Promise<CreateInvoiceResult> {
+  // Pré-cálculo da assinatura digital RSA/SHA-256 AGT para integridade
+  const subtotal = input.items.reduce((acc, item) => acc + (item.quantity * item.unit_price), 0);
+  const ivaAmount = (subtotal * input.ivaRate) / 100;
+  const retentionAmount = ((input.retentionRate || 0) * subtotal) / 100;
+  const grossTotal = subtotal + ivaAmount - retentionAmount;
+  
+  const nowStr = new Date().toISOString().slice(0, 19);
+  const { hash, hashControl } = generateDocHash(input.issueDate, nowStr, `${input.docType}/${input.issueDate.slice(0, 4)}`, grossTotal);
+
   const { data, error } = await supabase.rpc("create_invoice" as never, {
     p_store_id: input.storeId,
     p_doc_type: input.docType,
@@ -178,7 +194,12 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<CreateIn
     p_reason: input.reason?.trim() || null,
     p_corrected_invoice_id: input.correctedInvoiceId || null,
     p_source_order_id: input.sourceOrderId || null,
+    p_tax_exemption_code: input.taxExemptionCode || (input.ivaRate === 0 ? "M02" : null),
+    p_retention_rate: input.retentionRate || 0,
+    p_hash: hash,
+    p_hash_control: hashControl,
   } as never);
+
   if (error) throw new Error(error.message);
   return data as unknown as CreateInvoiceResult;
 }

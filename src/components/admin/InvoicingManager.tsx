@@ -503,7 +503,6 @@ export default function InvoicingManager() {
               size="sm"
               onClick={() => setSubTab("list")}
               className="gap-2"
-              style={{ color: "#2157c2" }}
             >
               <Receipt className="h-4 w-4" />
               Histórico de Vendas
