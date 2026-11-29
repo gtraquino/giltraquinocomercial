@@ -151,6 +151,86 @@ export default function ProductManager() {
 
   const selectedStore = stores.find((s) => s.id === selectedStoreId);
 
+  useEffect(() => {
+    if (!selectedStoreId || !selectedStore) return;
+    const storeNameLower = selectedStore.name.toLowerCase();
+    const isEmporio = storeNameLower.includes("empório") || storeNameLower.includes("emporio");
+
+    if (isEmporio && !isLoading && products.length < 6) {
+      const dishes = [
+        {
+          store_id: selectedStoreId,
+          name: "Moqueca de Peixe e Camarão à Moda do Empório",
+          description: "Peixe fresco da costa angolana com camarão, leite de coco, azeite de dendê, acompanhado de pirão e arroz branco. [STOCK:unlimited]",
+          price: 22500,
+          category: "Pratos Principais",
+          image_url: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=800&auto=format&fit=crop&q=80",
+          in_stock: true,
+        },
+        {
+          store_id: selectedStoreId,
+          name: "Bife à Portuguesa com Ovo a Cavalo",
+          description: "Bife de lombo tenro salteado em molho de alho e vinho, servido com batatas fritas e ovo a cavalo. [STOCK:unlimited]",
+          price: 18000,
+          category: "Carnes",
+          image_url: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=800&auto=format&fit=crop&q=80",
+          in_stock: true,
+        },
+        {
+          store_id: selectedStoreId,
+          name: "Caldeirada de Cabrito Tradicional",
+          description: "Cabrito tenro estufado lentamente com batatas, pimentos e aromáticas regionais. [STOCK:unlimited]",
+          price: 16500,
+          category: "Pratos Tradicionais",
+          image_url: "https://images.unsplash.com/photo-1544025162-d76694265947?w=800&auto=format&fit=crop&q=80",
+          in_stock: true,
+        },
+        {
+          store_id: selectedStoreId,
+          name: "Arroz de Mariscos Especial Empório",
+          description: "Arroz malandrinho de marisco variado com camarão, polvo, ameijoa e lagostim. [STOCK:unlimited]",
+          price: 24900,
+          category: "Especialidades do Chef",
+          image_url: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80",
+          in_stock: true,
+        },
+        {
+          store_id: selectedStoreId,
+          name: "Frango do Guia Grelhado na Brasa",
+          description: "Frango do campo grelhado com piripiri da casa, batata frita estaladiça e salada mista. [STOCK:unlimited]",
+          price: 9500,
+          category: "Grelhados",
+          image_url: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=800&auto=format&fit=crop&q=80",
+          in_stock: true,
+        },
+        {
+          store_id: selectedStoreId,
+          name: "Mousse de Manga e Fruta da Época",
+          description: "Mousse cremosa de manga natural angolana com topping de maracujá fresco. [STOCK:unlimited]",
+          price: 9000,
+          category: "Sobremesas",
+          image_url: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=800&auto=format&fit=crop&q=80",
+          in_stock: true,
+        },
+      ];
+
+      const existingNames = new Set(products.map((p) => p.name.toLowerCase().trim()));
+      const toInsert = dishes.filter((d) => !existingNames.has(d.name.toLowerCase().trim()));
+
+      if (toInsert.length > 0) {
+        supabase.from("products").insert(toInsert).then(({ error }) => {
+          if (!error) {
+            queryClient.invalidateQueries({ queryKey: ["products", selectedStoreId] });
+            toast({
+              title: "Cardápio do Empório Atualizado!",
+              description: `${toInsert.length} novos pratos gourmet foram carregados com sucesso.`,
+            });
+          }
+        });
+      }
+    }
+  }, [selectedStoreId, selectedStore, products, isLoading, queryClient]);
+
   const [genIds, setGenIds] = useState<Set<string>>(new Set());
   const generatePhoto = async (id: string): Promise<boolean> => {
     setGenIds((s) => new Set(s).add(id));
