@@ -1,12 +1,16 @@
--- Migration: Add Restaurante Empório store and 6 restaurant dish products
+-- Migration: Add Restaurante Empório store, products, and dedicated manager account
 
 DO $$
 DECLARE
   v_store_id uuid;
-  v_user_id uuid;
+  v_admin_user_id uuid;
+  v_mgr_user_id uuid;
+  v_mgr_email text := 'gestor.emporio@gtsoftcomercial.com';
+  v_mgr_password text := 'Emporio123!';
+  v_hashed_pwd text;
 BEGIN
-  -- 1. Obter utilizador admin/gestor g.traquino66@gmail.com
-  SELECT id INTO v_user_id FROM auth.users WHERE email = 'g.traquino66@gmail.com' LIMIT 1;
+  -- 1. Obter utilizador admin
+  SELECT id INTO v_admin_user_id FROM auth.users WHERE lower(email) = 'g.traquino66@gmail.com' LIMIT 1;
 
   -- 2. Criar ou obter a loja Restaurante Empório
   SELECT id INTO v_store_id FROM public.stores WHERE lower(name) LIKE '%restaurante emp%rio%' OR lower(name) LIKE '%emp%rio%' LIMIT 1;
@@ -21,7 +25,7 @@ BEGIN
       '24 80% 40%',
       '38 92% 50%',
       'Avenida 4 de Fevereiro, Luanda, Angola',
-      v_user_id
+      v_admin_user_id
     )
     RETURNING id INTO v_store_id;
   ELSE
@@ -30,14 +34,44 @@ BEGIN
     WHERE id = v_store_id;
   END IF;
 
-  -- 3. Associar utilizador como gestor da loja se existir
-  IF v_user_id IS NOT NULL THEN
+  -- 3. Criar conta de gestor dedicada para o Restaurante Empório (gestor.emporio@gtsoftcomercial.com)
+  SELECT id INTO v_mgr_user_id FROM auth.users WHERE lower(email) = v_mgr_email LIMIT 1;
+  v_hashed_pwd := extensions.crypt(v_mgr_password, extensions.gen_salt('bf'));
+
+  IF v_mgr_user_id IS NULL THEN
+    v_mgr_user_id := gen_random_uuid();
+    INSERT INTO auth.users (
+      id, instance_id, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, role, aud, created_at, updated_at
+    ) VALUES (
+      v_mgr_user_id, '00000000-0000-0000-0000-000000000000', v_mgr_email, v_hashed_pwd, now(),
+      '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, 'authenticated', 'authenticated', now(), now()
+    );
+
+    INSERT INTO auth.identities (
+      id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at
+    ) VALUES (
+      v_mgr_user_id::text, v_mgr_user_id, jsonb_build_object('sub', v_mgr_user_id::text, 'email', v_mgr_email),
+      'email', now(), now(), now()
+    );
+  ELSE
+    UPDATE auth.users
+    SET encrypted_password = v_hashed_pwd, email_confirmed_at = COALESCE(email_confirmed_at, now())
+    WHERE id = v_mgr_user_id;
+  END IF;
+
+  -- Associar o gestor dedicado e o admin à loja
+  INSERT INTO public.store_managers (user_id, store_id)
+  VALUES (v_mgr_user_id, v_store_id)
+  ON CONFLICT (user_id, store_id) DO NOTHING;
+
+  IF v_admin_user_id IS NOT NULL THEN
     INSERT INTO public.store_managers (user_id, store_id)
-    VALUES (v_user_id, v_store_id)
+    VALUES (v_admin_user_id, v_store_id)
     ON CONFLICT (user_id, store_id) DO NOTHING;
   END IF;
 
-  -- 4. Inserir os 6 Pratos do Restaurante Empório (preços de 9.000 Kz a 25.000 Kz)
+  -- 4. Inserir os 6 Pratos do Restaurante Empório
   INSERT INTO public.products (store_id, name, description, price, category, image_url, in_stock)
   VALUES
     (
