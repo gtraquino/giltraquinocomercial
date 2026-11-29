@@ -502,27 +502,30 @@ export default function InvoicingManager() {
               variant={subTab === "list" ? "default" : "ghost"}
               size="sm"
               onClick={() => setSubTab("list")}
-              className={`gap-2 ${subTab === "list" ? "bg-primary text-white font-medium" : "text-slate-700 hover:text-slate-900"}`}
+              style={subTab === "list" ? { color: "#ffffff", backgroundColor: "#1e40af" } : { color: "#334155" }}
+              className="gap-2 font-medium"
             >
-              <Receipt className="h-4 w-4" />
+              <Receipt className="h-4 w-4" style={subTab === "list" ? { color: "#ffffff" } : { color: "#334155" }} />
               Histórico de Vendas
             </Button>
             <Button
               variant={subTab === "create" ? "default" : "ghost"}
               size="sm"
               onClick={() => setSubTab("create")}
-              className={`gap-2 ${subTab === "create" ? "bg-primary text-white font-medium" : "text-slate-700 hover:text-slate-900"}`}
+              style={subTab === "create" ? { color: "#ffffff", backgroundColor: "#1e40af" } : { color: "#334155" }}
+              className="gap-2 font-medium"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" style={subTab === "create" ? { color: "#ffffff" } : { color: "#334155" }} />
               Emitir Nova Fatura (POS)
             </Button>
             <Button
               variant={subTab === "settings" ? "default" : "ghost"}
               size="sm"
               onClick={() => setSubTab("settings")}
-              className={`gap-2 ${subTab === "settings" ? "bg-primary text-white font-medium" : "text-slate-700 hover:text-slate-900"}`}
+              style={subTab === "settings" ? { color: "#ffffff", backgroundColor: "#1e40af" } : { color: "#334155" }}
+              className="gap-2 font-medium"
             >
-              <Settings className="h-4 w-4" />
+              <Settings className="h-4 w-4" style={subTab === "settings" ? { color: "#ffffff" } : { color: "#334155" }} />
               Dados de Facturação
             </Button>
           </div>
