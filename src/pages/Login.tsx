@@ -362,15 +362,6 @@ export default function Login({ accessFor = "admin" }: LoginProps) {
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                   Acesso seguro protegido por autenticação encriptada
                 </p>
-
-                <button
-                  type="button"
-                  onClick={() => setShowDbDialog(true)}
-                  className="text-[11px] text-muted-foreground hover:text-foreground flex items-center justify-center gap-1 mx-auto transition-colors underline decoration-dotted"
-                >
-                  <Database className="h-3 w-3 text-muted-foreground" />
-                  Verificar / Configurar Ligação ao Supabase
-                </button>
               </div>
             </form>
           )}
