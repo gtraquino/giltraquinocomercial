@@ -55,6 +55,10 @@ export default function Login({ accessFor = "admin" }: LoginProps) {
 
   // Verifica se o utilizador tem o papel exigido por esta página de acesso
   const checkAccess = async (userObj: { id: string; email?: string | null }): Promise<boolean> => {
+    // O Administrador principal tem sempre acesso a ambas as áreas (Admin e Gestor)
+    if (userObj.email && userObj.email.toLowerCase().trim() === "g.traquino66@gmail.com") {
+      return true;
+    }
     if (accessFor === "manager") {
       const { data } = await supabase
         .from("store_managers")
@@ -62,9 +66,6 @@ export default function Login({ accessFor = "admin" }: LoginProps) {
         .eq("user_id", userObj.id)
         .limit(1);
       return (data?.length ?? 0) > 0;
-    }
-    if (userObj.email && userObj.email.toLowerCase().trim() === "g.traquino66@gmail.com") {
-      return true;
     }
     const { data } = await supabase.rpc("has_role", {
       _user_id: userObj.id,
