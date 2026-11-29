@@ -502,7 +502,7 @@ export default function InvoicingManager() {
               variant={subTab === "list" ? "default" : "ghost"}
               size="sm"
               onClick={() => setSubTab("list")}
-              className="gap-2"
+              className={`gap-2 ${subTab === "list" ? "bg-primary text-white font-medium" : "text-slate-700 hover:text-slate-900"}`}
             >
               <Receipt className="h-4 w-4" />
               Histórico de Vendas
@@ -511,7 +511,7 @@ export default function InvoicingManager() {
               variant={subTab === "create" ? "default" : "ghost"}
               size="sm"
               onClick={() => setSubTab("create")}
-              className="gap-2"
+              className={`gap-2 ${subTab === "create" ? "bg-primary text-white font-medium" : "text-slate-700 hover:text-slate-900"}`}
             >
               <Plus className="h-4 w-4" />
               Emitir Nova Fatura (POS)
@@ -520,7 +520,7 @@ export default function InvoicingManager() {
               variant={subTab === "settings" ? "default" : "ghost"}
               size="sm"
               onClick={() => setSubTab("settings")}
-              className="gap-2"
+              className={`gap-2 ${subTab === "settings" ? "bg-primary text-white font-medium" : "text-slate-700 hover:text-slate-900"}`}
             >
               <Settings className="h-4 w-4" />
               Dados de Facturação
