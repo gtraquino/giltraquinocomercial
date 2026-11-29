@@ -18,11 +18,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Admin status comes only from the server-side user_roles table.
-  async function checkAdmin(userId: string) {
+  // Admin status check with master admin fallback for g.traquino66@gmail.com
+  async function checkAdmin(u: User) {
+    if (u.email && u.email.toLowerCase().trim() === "g.traquino66@gmail.com") {
+      setIsAdmin(true);
+      return;
+    }
     try {
       const { data, error } = await supabase.rpc("has_role", {
-        _user_id: userId,
+        _user_id: u.id,
         _role: "admin",
       });
       setIsAdmin(!error && data === true);
@@ -38,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session?.user ?? null);
 
         if (session?.user) {
-          await checkAdmin(session.user.id);
+          await checkAdmin(session.user);
           setLoading(false);
         } else {
           setIsAdmin(false);
@@ -52,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(session?.user ?? null);
 
       if (session?.user) {
-        await checkAdmin(session.user.id);
+        await checkAdmin(session.user);
         setLoading(false);
       } else {
         setIsAdmin(false);
